@@ -95,6 +95,6 @@ exemple:si le client est vide et que la date de fin est avant la date de début,
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. On utilise des entiers pour éviter les erreurs de calcul liées aux nombres décimaux. Par exemple, en PHP, 0.1 + 0.2 == 0.3 peut retourner false à cause de la précision des nombres flottants. En utilisant des entiers en Ariary, les calculs sont plus fiables.
+2. On annule une réservation pour conserver son historique. Si on la supprime, on perd des informations comme le nom du client, le montant initial et les dates de réservation. En conservant la réservation avec le statut annulee, on peut aussi connaître la date d'annulation et le montant remboursé.
+3. Cela permet de tester le programme avec une date précise sans dépendre de la date réelle du serveur. On peut reproduire les mêmes tests à tout moment et vérifier facilement les règles de réservation et de remboursement.
