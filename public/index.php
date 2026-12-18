@@ -1,14 +1,9 @@
 <?php
-
 declare(strict_types=1);
-
 require __DIR__ . '/../vendor/autoload.php';
-
 use App\Database;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
-
-// Page d'accueil : formulaire de réservation et liste des réservations.
 Flight::route('GET /', function () {
     $pdo = Database::connexion();
 
@@ -35,7 +30,6 @@ Flight::route('POST /reserver', function () {
     $message = null;
     $type = 'erreur';
 
-    // R1 : vérifier les saisies
     $menuExiste = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = ?');
     $menuExiste->execute([$menu]);
 
@@ -49,46 +43,76 @@ Flight::route('POST /reserver', function () {
         $menuExiste->fetchColumn() == 0
     ) {
         $message = 'Refusé — R1';
-
     } else {
-        // R2 : vérifier les dates
         $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
         $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
 
-        $debutValide = $debut && $debut->format('Y-m-d') === $dateDebut;
-        $finValide = $fin && $fin->format('Y-m-d') === $dateFin;
-
         if (
-            !$debutValide ||
-            !$finValide ||
+            !$debut ||
+            !$fin ||
+            $debut->format('Y-m-d') !== $dateDebut ||
+            $fin->format('Y-m-d') !== $dateFin ||
             $dateFin < $dateDebut
         ) {
             $message = 'Refusé — R2';
-
         } else {
             $duree = (int)$debut->diff($fin)->format('%a') + 1;
 
             if ($duree > 5) {
                 $message = 'Refusé — R2';
-
             } else {
-                $insert = $pdo->prepare(
-                    "INSERT INTO reservations
-                    (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-                    VALUES (?, ?, ?, ?, ?, 0, 'confirmee', ?)"
-                );
+                $dateLimite = DateTime::createFromFormat('!Y-m-d', $dateJour);
+                $dateLimite->modify('+2 days');
 
-                $insert->execute([
-                    $client,
-                    $menu,
-                    (int)$couverts,
-                    $dateDebut,
-                    $dateFin,
-                    $dateJour
-                ]);
+                if ($debut < $dateLimite) {
+                    $message = 'Refusé — R3';
+                } else {
+                    $capaciteDepassee = false;
+                    $jour = clone $debut;
 
-                $message = 'Réservation enregistrée avec succès.';
-                $type = 'succes';
+                    $requete = $pdo->prepare(
+                        "SELECT COALESCE(SUM(couverts), 0)
+                         FROM reservations
+                         WHERE statut = 'confirmee'
+                         AND date_debut <= ?
+                         AND date_fin >= ?"
+                    );
+
+                    while ($jour <= $fin) {
+                        $date = $jour->format('Y-m-d');
+                        $requete->execute([$date, $date]);
+                        $total = (int)$requete->fetchColumn();
+
+                        if ($total + (int)$couverts > 120) {
+                            $capaciteDepassee = true;
+                            break;
+                        }
+
+                        $jour->modify('+1 day');
+                    }
+
+                    if ($capaciteDepassee) {
+                        $message = 'Refusé — R4';
+                    } else {
+                        $insert = $pdo->prepare(
+                            "INSERT INTO reservations
+                            (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+                            VALUES (?, ?, ?, ?, ?, 0, 'confirmee', ?)"
+                        );
+
+                        $insert->execute([
+                            $client,
+                            $menu,
+                            (int)$couverts,
+                            $dateDebut,
+                            $dateFin,
+                            $dateJour
+                        ]);
+
+                        $message = 'Réservation enregistrée avec succès.';
+                        $type = 'succes';
+                    }
+                }
             }
         }
     }
