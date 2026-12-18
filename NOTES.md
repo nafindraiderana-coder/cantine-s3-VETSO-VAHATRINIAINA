@@ -4,8 +4,8 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A |VETSO NAFINDRA Iderana| ETU005059|nafindraiderana-coder|
+| Étudiant B |VAHATRINIAINA Tiavo| ETU004921|tiavovahatra-star|
 
 Adresse du dépôt public : 
 
@@ -88,9 +88,10 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1.On ne peut pas compter seulemnet sur les controleurs du navigateur Parce qu'on peut les contourner. Il faut donc aussi vérifier les données côté serveur.
+2. Dans la requête SQL avec WHERE statut = 'confirmee'. Si on oublie cette condition, les réservations annulées seront comptées et on risque de refuser une réservation à tort.
+3. On doit verifier les regles dans un ordre fixe pour toujours afficher le même message en cas d'erreur.
+exemple:si le client est vide et que la date de fin est avant la date de début, R1 et R2 ne sont pas respectées. On affiche Refusé — R1 car R1 est vérifiée en premier.
 
 ### Niveau 2
 
